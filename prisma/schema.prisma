@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Subject: Thematic container for entries (supports hierarchy via parentId)
+model Subject {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  color       String   @default("#525252") // Accent color for UI
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Hierarchy: parent-child relationships for subcategories
+  parentId String?
+  parent   Subject?  @relation("SubjectHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children Subject[] @relation("SubjectHierarchy")
+
+  // Relations
+  entries EntrySubject[]
+
+  @@map("subjects")
+}
+
+// Tag: Quick labels for entries (different from subjects/categories)
+model Tag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  color     String   @default("#6b7280") // Gray by default
+  createdAt DateTime @default(now())
+
+  // Relations
+  entries EntryTag[]
+
+  @@map("tags")
+}
+
+// Entry: Atomic content unit (link, text, or image)
+model Entry {
+  id        String   @id @default(cuid())
+  type      String   // "link" | "text" | "image"
+  content   String   // URL, text content, or image path
+  title     String?  // Optional title (auto-extracted for links or user-provided)
+  note      String?  // User's annotation
+  metadata  String?  // JSON string for extra data (e.g., link preview, image dimensions)
+  
+  // Position for mind map view (nullable for entries not yet placed)
+  positionX Float?
+  positionY Float?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  subjects    EntrySubject[]
+  tags        EntryTag[]
+  
+  // Mind map connections (entry can be source or target of connections)
+  connectionsFrom EntryConnection[] @relation("ConnectionSource")
+  connectionsTo   EntryConnection[] @relation("ConnectionTarget")
+
+  @@map("entries")
+}
+
+// Junction table for Entry-Subject many-to-many
+model EntrySubject {
+  entryId   String
+  subjectId String
+  
+  entry   Entry   @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([entryId, subjectId])
+  @@map("entry_subjects")
+}
+
+// Junction table for Entry-Tag many-to-many
+model EntryTag {
+  entryId String
+  tagId   String
+  
+  entry Entry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  tag   Tag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([entryId, tagId])
+  @@map("entry_tags")
+}
+
+// Mind map connections between entries
+model EntryConnection {
+  id        String   @id @default(cuid())
+  sourceId  String
+  targetId  String
+  label     String?  // Optional label for the connection
+  subjectId String?  // Optional: which subject's mind map this connection belongs to
+  createdAt DateTime @default(now())
+
+  source Entry @relation("ConnectionSource", fields: [sourceId], references: [id], onDelete: Cascade)
+  target Entry @relation("ConnectionTarget", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, targetId, subjectId])
+  @@map("entry_connections")
+}

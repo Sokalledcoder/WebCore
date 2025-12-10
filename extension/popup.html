@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebCore Quick Capture</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 350px;
+      min-height: 200px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #fafafa;
+      padding: 16px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #27272a;
+    }
+
+    .header h1 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .logo {
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border-radius: 6px;
+    }
+
+    .settings-btn {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: #71717a;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .settings-btn:hover {
+      color: #fafafa;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #a1a1aa;
+      margin-bottom: 4px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 8px 12px;
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 6px;
+      color: #fafafa;
+      font-size: 13px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .url-display {
+      padding: 8px 12px;
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #71717a;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .title-input {
+      font-weight: 500;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .primary-btn {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .secondary-btn {
+      background: #27272a;
+      color: #fafafa;
+    }
+
+    .status {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .status.success {
+      background: #166534;
+      color: #bbf7d0;
+    }
+
+    .status.error {
+      background: #991b1b;
+      color: #fecaca;
+    }
+
+    .status.loading {
+      background: #1e3a5f;
+      color: #93c5fd;
+    }
+
+    .settings-panel {
+      display: none;
+    }
+
+    .settings-panel.active {
+      display: block;
+    }
+
+    .main-panel.hidden {
+      display: none;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: #71717a;
+      cursor: pointer;
+      font-size: 12px;
+      padding: 0;
+      margin-bottom: 12px;
+    }
+
+    .back-btn:hover {
+      color: #fafafa;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo"></div>
+    <h1>WebCore</h1>
+    <button class="settings-btn" id="settingsBtn" title="Settings">⚙️</button>
+  </div>
+
+  <div class="main-panel" id="mainPanel">
+    <div class="form-group">
+      <label>URL</label>
+      <div class="url-display" id="urlDisplay">Loading...</div>
+    </div>
+
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" id="titleInput" class="title-input" placeholder="Page title">
+    </div>
+
+    <div class="form-group">
+      <label>Note (optional)</label>
+      <textarea id="noteInput" placeholder="Add a note..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Subject (optional)</label>
+      <select id="subjectSelect">
+        <option value="">No subject</option>
+      </select>
+    </div>
+
+    <div class="actions">
+      <button class="secondary-btn" id="cancelBtn">Cancel</button>
+      <button class="primary-btn" id="captureBtn">Capture</button>
+    </div>
+
+    <div class="status" id="status" style="display: none;"></div>
+  </div>
+
+  <div class="settings-panel" id="settingsPanel">
+    <button class="back-btn" id="backBtn">← Back</button>
+    
+    <div class="form-group">
+      <label>WebCore Server URL</label>
+      <input type="text" id="serverUrl" placeholder="http://localhost:3000">
+    </div>
+
+    <div class="actions">
+      <button class="primary-btn" id="saveSettingsBtn">Save Settings</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
